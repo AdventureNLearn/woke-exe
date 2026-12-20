@@ -1,6 +1,7 @@
 'use strict'
 const $=id=>document.getElementById(id)
 const icons={
+ spark:'M9 3 11 10 18 12 11 14 9 21 7 14 1 12 7 10ZM19 2v6M16 5h6M19 17v5M16.5 19.5h5',
  help:'M22 12a10 10 0 1 1-20 0 10 10 0 1 1 20 0M9 9a3 3 0 1 1 4 3c-1 .6-1 1-1 2M12 17v.1',
  folder:'M2 6a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2ZM2 10h20',
  mute:'M11 4 5.8 9H2v6h3.8l5.2 5zM16 9l6 6m0-6-6 6',
@@ -117,13 +118,15 @@ $('dialog').onclick=e=>{if(e.target===$('dialog') && (e.clientX<$('dialog').getB
 const p=text=>el('p','',text)
 $('how').onclick=()=>dialog('Show your fucking work.',
  p('Paste a public statement, speech, product pitch, article or game dialogue. For a person or account, name the subject and supply their actual words. Compare runs the same checks on two texts.'),
- p('The scanner highlights exact matches from eight English phrase lists. It counts social justice language and anti-woke slogans separately. Repetition counts. A quote, denial or parody can match. Context is yours to judge.'),
+ p('AI Report works with any text chat by copy and paste or file. OpenRouter and a separately launched local connector can run a model directly. Exact quotes are checked against your sample. Interpretations remain unverified.'),
+ p('Local scan highlights exact matches from eight English phrase lists. It counts social justice language and anti-woke slogans separately. Repetition counts. A quote, denial or parody can match. Context is yours to judge.'),
  p('The loud headline and the roast are satire. A hit says nothing conclusive about a person’s politics, intent or character. No hits can mean we missed it. No scientific score, diagnosis or fact-check.'),
  p('Case #000 shows our actual draft self-audit. Other examples are fictional. Public canonical assessments require three independent reviewers. No scan here is canonical.'),
  p('Do not submit private details or use this to harass anyone. Explicit satire. Legal review is pending.'),
  button('Read the phrase lists',()=>dialog('Inspection manual',...Scanner.rules.flatMap(rule=>[el('h3','block',rule.label),p(rule.ask),el('div','quote block',rule.match.source)]))))
-$('privacy').onclick=()=>dialog('Privacy',p('Pasted words and text files are checked in this browser. No account, tracking code or AI service. The host receives ordinary web requests.'),
- p('Only “Load public text” sends a lookup to GitHub or Bluesky. Their service sees the requested account or repository and your connection. Other links are labels only.'),
+$('privacy').onclick=()=>dialog('Privacy',p('Local scan runs here. AI Report sends text only when you send the case or share a prompt yourself. Your subject, public excerpts and instructions can reach the chosen model and provider. Their policies apply. Model responses may repeat your input. Review them before sharing.'),
+ p('“Load public text” sends a lookup to GitHub or Bluesky. Their service sees the requested account or repository and your connection. Other links are labels only.'),
+ p('OpenRouter authorization creates a key for your account. It is held in memory. Disconnect to forget it here and revoke it in OpenRouter to stop access. The optional local connector reads provider keys outside the browser.'),
  p('Save case stores a copy in this browser on this device. Others with access to this browser or site origin might see it. Remove a saved case in Case files. Exports are yours to share. Never include private material.'))
 let mode='auto',current=null,variation=0,active=$('material'),lookup=null,origin=null,lastDemo=-1
 const material=$('material'),other=$('other'),target=$('target')
@@ -151,7 +154,7 @@ function setMode(value){
  $('fieldlabel').className=mode==='auto'?'sr':''
  $('fieldlabel').textContent=mode==='subject'?'Public excerpt':mode==='compare'?'Exhibit A':'What are we investigating?'
  material.placeholder=mode==='auto'?initialPlaceholder:mode==='subject'?'Paste the bio, post, quote, transcript or other receipts…':'Paste the first text…'
- $('run').querySelector('span').textContent=mode==='compare'?'COMPARE':'RUN SCAN'
+ $('run').querySelector('span').textContent=mode==='compare'?'Compare':'Local scan'
  active=material;reportMessage();update()
 }
 function clearAll(){
@@ -216,7 +219,7 @@ $('edit').onclick=()=>{
 function run(record){
  cancelLookup();current=record;variation=0
  $('start').hidden=true;$('result').hidden=false
- render();beep(480)
+ render();if(window.AIReview)AIReview.render();beep(480)
  window.scrollTo(0,0);$('edit').focus({preventScroll:true})
 }
 function demo(id){
@@ -353,7 +356,7 @@ $('save').onclick=()=>{
 function caseFiles(){
  const rows=getCases().map(c=>{
    const row=el('div','saved')
-   const open=button(clip(c.subject||c.a,40),()=>{$('dialog').close();run(c)})
+   const open=button((c.review?'AI • ':c.note?'Note • ':'')+clip(c.subject||c.a,40),()=>{$('dialog').close();run(c)})
    const remove=button('Remove',()=>{
      if(remove.textContent==='Confirm'){
        storeCases(getCases().filter(x=>JSON.stringify(x)!==JSON.stringify(c)));caseFiles()
@@ -366,15 +369,20 @@ function caseFiles(){
  dialog('Case files',p('Saved locally on this browser. '+(rows.length?rows.length+' of 20 saved.':'Your filing cabinet is empty. Suspicious.')),launch,el('div','block'),...rows)
 }
 $('cases').onclick=caseFiles
+function selectedAI(){
+ const review=Harness.restore(current)
+ if(!review)return null
+ return {reports:Object.values(review.items).map(item=>({title:item.headline,theme:item.verdict,body:item.quote,jokes:[item.roast]})),self:false,demo:false,type:'AI DRAFT • '+review.via,ai:true}
+}
 function shareText(){
- const {reports,self,type,demo}=describe()
+ const {reports,self,type,demo,ai}=selectedAI()||describe()
  const header='WOKE.EXE // SATIRE • '+type
- const lines=reports.map((r,i)=>(current.b?(i?'B — ':'A — '):'')+(demo?current.subject+' • ':'')+(self?'20 unscored dimensions':r.theme+' • '+r.hits.length+' phrase matches')+'\n'+joke(r,self))
+ const lines=reports.map((r,i)=>(current.b?(i?'B — ':'A — '):'')+(demo?current.subject+' • ':'')+(ai?r.theme:self?'20 unscored dimensions':r.theme+' • '+r.hits.length+' phrase matches')+'\n'+(ai?r.jokes[0]:joke(r,self)))
  return [header,...lines,'Scope limited to this sample. No personal rating.','https://adventurenlearn.github.io/woke-exe/'].join('\n\n')
 }
 $('copy').onclick=async()=>{
  const text=shareText()
- try{await navigator.clipboard.writeText(text);toast('Roast copied. Private input omitted.')}
+ try{await navigator.clipboard.writeText(text);toast(current.review?'AI satire copied. Review before sharing.':'Roast copied. Private input omitted.')}
  catch{
   const out=el('textarea')
   out.value=text;out.readOnly=true;out.rows=8;out.setAttribute('aria-label','Roast to copy')
@@ -382,7 +390,7 @@ $('copy').onclick=async()=>{
  }
 }
 function card(){
- const {reports,self,demo}=describe()
+ const {reports,self,demo,ai}=selectedAI()||describe()
  const c=el('canvas')
  c.width=1080;c.height=reports.length===1?1080:1350
  const ctx=c.getContext('2d')
@@ -390,15 +398,15 @@ function card(){
  ctx.strokeStyle='#1d2825';ctx.lineWidth=2
  for(let x=0;x<c.width;x+=48)ctx.strokeRect(x,0,48,c.height)
  for(let y=0;y<c.height;y+=48)ctx.strokeRect(0,y,c.width,48)
- function draw(s,font,color,x,y){ctx.font=font;ctx.fillStyle=color;ctx.fillText(s,x,y)}
+ function draw(s,font,color,x,y){ctx.font=font;ctx.fillStyle=color;ctx.fillText(s,x,y,1000-x)}
  const green='#adfb55',white='#eef2e9',mono='27px Term,monospace'
  ctx.strokeStyle=green;ctx.lineWidth=3;ctx.strokeRect(33,33,1014,c.height-66)
  draw('>_ WOKE.EXE','700 58px Grotesk, sans-serif',green,80,135)
- draw('SATIRE // '+(self?'#000':demo?'FICTION':'DRAFT'),mono,'#ffc364',697,125)
+ draw('SATIRE // '+(ai?'AI DRAFT':self?'#000':demo?'FICTION':'DRAFT'),mono,'#ffc364',697,125)
  reports.forEach((r,i)=>{
    const base=reports.length===1?260:225+i*485
    draw((current.b?(i?'B  /  ':'A  /  '):'')+(self?'WE ARE THE BUG.':r.title.toUpperCase()),'700 50px Display, sans-serif',white,80,base)
-   const words=joke(r,self).split(' ')
+   const words=(ai?r.jokes[0]:joke(r,self)).split(/\s+/)
    let lines,size=reports.length===1?76:57
    while(size>20){
      ctx.font='700 '+size+'px Grotesk,sans-serif';lines=['']
@@ -411,7 +419,7 @@ function card(){
      size-=2
    }
    lines.forEach((line,j)=>draw(line,'700 '+size+'px Grotesk,sans-serif',green,80,base+45+size*(1+j*1.16)))
-   draw(self?'20 UNKNOWN  /  0% COVERAGE':r.theme.toUpperCase()+'  /  '+r.hits.length+' HITS',mono,white,80,base+(reports.length===1?602:410))
+   draw(ai?'AI READING  /  '+r.theme:self?'20 UNKNOWN  /  0% COVERAGE':r.theme.toUpperCase()+'  /  '+r.hits.length+' HITS',mono,white,80,base+(reports.length===1?602:410))
  })
  draw('TEXT SAMPLE ONLY  //  NO PERSONAL RATING',mono,'#b1c1b9',80,c.height-126)
  draw('adventurenlearn.github.io/woke-exe/',mono,green,80,c.height-78)
@@ -421,7 +429,7 @@ function card(){
    a.download='woke-exe-satire.png';a.href=c.toDataURL('image/png');a.click()
  })
  download.className='primary'
- dialog('Meme card',c,p('Your pasted text and custom subject stay off the card.'),download)
+ dialog('Meme card',c,p(ai?'AI draft. The joke may repeat details from your input. Check before sharing.':'Your pasted text and custom subject stay off the card.'),download)
 }
 $('card').onclick=()=>document.fonts.ready.then(card)
 update();tally()

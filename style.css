@@ -181,3 +181,87 @@ dialog::backdrop{background:#050808cf;backdrop-filter:blur(5px)}
  nav{gap:8px}
  .foot{letter-spacing:0}
 }
+.actions{display:flex;align-items:center;margin-left:auto;gap:12px}
+#run{min-width:0;min-height:52px;padding:0 20px;font-size:15px}
+#useAI{min-width:190px}
+.aiIntro{display:flex;align-items:baseline;gap:14px;margin:17px 0 0;color:#b0bbb7;font:14px/1.5 var(--mono)}
+#aiState{color:var(--lime)}
+#aiDialog{width:min(650px,94%);padding:clamp(16px,3vw,28px);max-height:92svh;overscroll-behavior:contain}
+#aiDialog .dialoghead{margin-bottom:12px}
+#aiDialog .small,#caseLabel{font:14px/1.5 var(--mono);color:#b3c1be}
+#aiClose{width:36px;height:36px}
+#caseLabel{overflow-wrap:anywhere;margin-bottom:18px}
+#channels,.pick,.step{display:flex;align-items:center;gap:10px}
+#channels{gap:0;border:1px solid var(--edge);border-radius:6px;overflow:hidden;margin-bottom:15px}
+#channels button{font:14px var(--mono);flex:1;min-height:45px;padding:7px 4px;background:#0e1213;color:#c1cfca}
+#channels [aria-pressed=true]{color:var(--lime);background:#243221;box-shadow:inset 0 -2px var(--lime)}
+#channels button:focus-visible{outline-offset:-3px}
+.step{margin:18px 0 10px;font:700 17px var(--strong)}
+.step b{color:var(--lime);font:14px var(--mono);background:#233421;padding:3px 8px;border-radius:4px}
+.step label{margin:0}
+#loadAnswer{margin-left:auto}
+.pick{flex-wrap:wrap}
+#aiDialog select{background:#101516;color:var(--ink);font:15px var(--mono);border:1px solid #4c5b57;border-radius:5px;padding:10px;min-width:120px}
+#aiDialog .minor{min-height:41px}
+#aiDialog .primary{font-size:17px;min-height:45px}
+#aiDialog details{margin:12px 0 0}
+#aiDialog summary{font:14px var(--mono);color:#bbc6c0;padding:5px 0}
+#aiDialog textarea,#aiDialog pre{display:block;margin-top:8px;font:15px/1.45 var(--mono);padding:11px;background:#0c1011;border:1px solid #4c5b57;border-radius:5px;overflow-wrap:anywhere}
+#aiDialog textarea:focus{border-color:var(--lime)}
+#aiDialog a:not(.minor),#aiDialog #authLink{color:var(--lime);display:inline-flex;text-decoration:underline}
+#aiDialog .submitrow{justify-content:space-between;margin-top:14px}
+#generate{margin-top:14px;width:100%}
+#aiFeedback{margin-top:13px;font:14px/1.5 var(--mono);color:var(--amber);overflow-wrap:anywhere}
+#aiFeedback.ok{color:var(--lime)}
+#assessment{overflow-wrap:anywhere}
+#assessment .quote{margin:8px 0 12px;border-left:3px solid var(--lime)}
+#assessment .paper{margin-top:12px}
+#assessment h4{color:var(--lime)}
+#assessment .meta{overflow-wrap:anywhere}
+#assessment .report .small{margin-top:12px}
+#assessment .tag{margin-bottom:12px}
+#assessment .note{white-space:pre-wrap}
+#addAI{color:var(--lime);border-color:#57774a}
+#addAI:hover{background:#253823}
+#assessment .readout{color:#d5dfdc;font-size:17px}
+#assessment .roast{margin-bottom:12px}
+#assessment .context{font-size:15px;color:#b4c1bd;margin-top:10px}
+#assessment .small a{display:inline}
+#assessment .paper summary{margin:4px 0 16px}
+#assessment .paper .report{margin:14px 0}
+@media(max-width:760px){
+ .tools{flex-wrap:wrap;margin-top:4px;padding-top:8px;gap:7px}
+ .tools #count{display:block;font-size:12px}
+ .tools #clear{margin-left:auto}
+ .actions{width:100%;gap:9px}
+ #run,#useAI{flex:1;white-space:nowrap;padding:0 4px;min-width:0;gap:6px;min-height:45px}
+ #useAI{font-size:17px}#run{font-size:14px}
+ .aiIntro{display:block;font-size:13px}
+ #aiState{display:block;margin-bottom:2px}
+ .resulttools button:last-child:nth-child(odd){grid-column:1/-1}
+ #aiDialog .minor{padding:7px 9px;font-size:13px}
+ #aiDialog .primary{padding:7px 11px;font-size:16px}
+ #channels button{font-size:13px}
+ .step{font-size:15px}
+ .pick{gap:7px}
+ #aiDialog select{font-size:14px;flex:1}
+ #openChat{flex:auto}
+}
+@media(max-width:380px){#channels button{font-size:12px}.step{gap:6px}.actions svg{display:none}.pick.submitrow button{width:100%}}
+#aiDialog .minor,#aiDialog select{min-height:44px}
+#aiDialog select,#aiDialog textarea{font-size:16px}
+#useAI:focus-visible,#run:focus-visible{outline-offset:2px}
+#aiDialog #generate:disabled{cursor:not-allowed}
+#aiDialog #authLink:not([href]){opacity:.55;pointer-events:none}
+#aiDialog #authLink:hover,#aiDialog #openChat:hover{color:var(--lime)}
+#assessment .pair>*{min-width:0}
+@media(max-width:540px){
+ #aiDialog{padding:15px}
+ #aiDialog .small,#caseLabel{font:14px/1.4 var(--mono)}
+ #aiDialog .dialoghead{margin-bottom:7px}
+ #aiDialog #caseLabel{margin-bottom:13px}
+ #assessment .paper{padding:13px}
+ #assessment .report h2{font-size:32px}
+ .resulttools{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .resulttools .minor{font-size:12px}
+}

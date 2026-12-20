@@ -2,15 +2,19 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
+<meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; connect-src 'self' https://api.github.com https://public.api.bsky.app https://openrouter.ai; style-src 'self' 'unsafe-inline'; img-src 'self' data:; object-src 'none'; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#0a0d0e">
 <meta name="description" content="A satirical scanner for posts, speeches, profiles and everything else. Inspect the exact phrases, roast the rhetoric and keep the receipts.">
 <title>WOKE.EXE · Department of Finding Out</title>
 <link rel="icon" href="data:,">
-<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="style.css?v=2">
 <script src="scanner.js" defer></script>
 <script src="sources.js" defer></script>
-<script src="app.js" defer></script>
+<script src="harness.js?v=2" defer></script>
+<script src="app.js?v=2" defer></script>
+<script src="assistant.js?v=2" defer></script>
 </head>
 <body>
 <header><div class="wrap nav">
@@ -24,7 +28,7 @@
 <section id="start">
 <div class="hero">
 <div class="headline">
-<div class="online"><span class="bulb"></span> SYSTEM ONLINE <b>//</b><span>V0.1 ALPHA</span></div>
+<div class="online"><span class="bulb"></span> SYSTEM ONLINE <b>//</b><span>AI EDITION</span></div>
 <h1>IS IT <em>WOKE?</em></h1>
 <p>Scan anything. Roast the bullshit. <strong>Keep the receipts.</strong></p>
 </div>
@@ -59,10 +63,12 @@
 <div class="tools"><button type="button" id="attach" aria-label="Add file" title="Load a .txt or .md file"><i data-icon="clip"></i><span>Add file</span></button>
 <input type="file" id="file" accept=".txt,.md,text/plain,text/markdown" hidden>
 <span id="count">0 / 20,000</span><button type="button" id="clear" hidden>Clear</button>
-<button type="submit" class="primary" id="run"><i data-icon="scan"></i><span>RUN SCAN</span></button>
+<div class="actions"><button type="submit" class="minor" id="run"><i data-icon="scan"></i><span>Local scan</span></button>
+<button type="button" id="useAI" class="primary"><i data-icon="spark"></i>AI REPORT</button></div>
 </div>
 </div>
 </form>
+<div class="aiIntro"><span id="aiState">Bring your own AI</span><span>Copy a case to any chat, connect OpenRouter or run your own model.</span></div>
 <div class="samples"><span>Try a case</span>
 <button data-demo="0" class="special"><i data-icon="flame"></i>Roast us first</button>
 <button data-demo="1"><i data-icon="at"></i>LinkedIn guru</button>
@@ -74,12 +80,52 @@
 <section id="result" hidden aria-label="Scan result">
 <div class="resultnav"><button class="minor" id="edit"><i data-icon="edit"></i>Edit input</button><button class="minor" id="fresh"><i data-icon="plus"></i>New scan</button></div>
 <div id="report"></div>
-<div class="resulttools"><button class="minor" id="reroll"><i data-icon="dice"></i>Roast again</button><button class="minor" id="save"><i data-icon="save"></i>Save case</button><button class="minor" id="copy"><i data-icon="copy"></i>Copy roast</button><button class="primary" id="card"><i data-icon="download"></i>MEME CARD</button></div>
+<div id="assessment" hidden></div>
+<div class="resulttools"><button class="minor green" id="addAI"><i data-icon="spark"></i>AI report</button><button class="minor" id="exportReview" hidden>Export report</button><button class="minor" id="reroll"><i data-icon="dice"></i>Roast again</button><button class="minor" id="save"><i data-icon="save"></i>Save case</button><button class="minor" id="copy"><i data-icon="copy"></i>Copy roast</button><button class="primary" id="card"><i data-icon="download"></i>MEME CARD</button></div>
 <div id="evidence"></div>
 </section>
 <aside class="warning"><i data-icon="warning"></i><div><strong>BRUTALITY WARNING</strong><span>Explicit satire. We roast public claims, including our own. Phrase matches can miss context.</span></div></aside>
 </main>
 <footer><div class="wrap foot"><span>AN AOSGPT PRODUCTION <b>//</b> ADVENTURENLEARN</span><div><button id="privacy">Privacy</button><a href="https://github.com/AdventureNLearn/woke-exe" target="_blank" rel="noopener noreferrer"><i data-icon="git"></i>Fork on GitHub</a></div></div></footer>
+<dialog id="aiDialog" aria-labelledby="aiTitle">
+<div class="dialoghead"><h2 id="aiTitle">Bring your own <em>AI</em></h2><button id="aiClose" aria-label="Close AI"><i data-icon="close"></i></button></div>
+<div id="caseLabel"></div>
+<div id="channels" role="group" aria-label="Connection">
+<button data-channel="chat" aria-pressed="true">Any chat</button><button data-channel="router" aria-pressed="false">OpenRouter</button><button data-channel="local" aria-pressed="false">My server</button>
+</div>
+<section id="chatPanel">
+<p class="small" id="chatExplain">Use the account you already have. This is a manual handoff. No API key needed.</p>
+<div class="step"><b>1</b><strong id="stepTitle">Give your AI the case</strong></div>
+<div class="pick">
+<select id="chatChoice" aria-label="Chat app"><option>Gemini</option><option>ChatGPT</option><option>Grok</option><option>Claude</option><option>Other AI</option></select>
+<button id="sendClipboard" class="minor">Copy prompt</button><a id="openChat" class="minor" rel="noopener noreferrer" target="_blank">Open Gemini</a>
+</div>
+<details id="promptBox"><summary>Preview or download the prompt</summary><textarea id="outgoing" readonly aria-label="Full case prompt" rows="6"></textarea><button id="downloadPrompt" class="minor">Download .txt</button></details>
+<div class="step"><b>2</b><strong id="stepTwo">Paste the reply here</strong><button id="loadAnswer" class="minor">Load file</button></div>
+<input type="file" id="answerFile" hidden accept=".json,.txt,.md">
+<textarea id="incoming" rows="4" maxlength="32000" spellcheck="false" autocomplete="off" placeholder="Paste the full AI reply, including its receipts…" aria-label="AI response"></textarea>
+<div class="pick submitrow"><button id="asNote" class="minor">Keep as a note</button><button class="primary" id="importReply">CHECK REPORT</button></div>
+</section>
+<section id="routerPanel" hidden>
+<p>Authorize OpenRouter in a new tab. Return here to send one case to your selected model.</p>
+<div class="step"><b>1</b><strong id="authLabel">Connect your account</strong></div>
+<p class="small">The sign-in page suggests a $1 key limit and one hour of access. Check both before approving. Authorization creates a key on your account. No key is saved by WOKE.EXE.</p>
+<div class="pick block"><a id="authLink" class="minor" target="_blank" rel="noopener noreferrer">Connect OpenRouter</a><button class="minor" id="disconnect" hidden>Disconnect</button><a class="small" target="_blank" href="https://openrouter.ai/settings/keys" rel="noopener noreferrer">Manage keys</a></div>
+<div class="step"><b>2</b><label for="model">OpenRouter model ID</label></div>
+<input id="model" type="text" maxlength="150" value="openrouter/free" autocomplete="off" autocapitalize="off" spellcheck="false">
+<p class="hint">The free router picks an available model. Custom model IDs can incur charges. <a href="https://openrouter.ai/models" target="_blank" rel="noopener noreferrer">Browse models</a></p>
+</section>
+<section id="localPanel" hidden>
+<div id="localInfo"></div>
+<a class="minor block" href="https://github.com/AdventureNLearn/woke-exe/blob/main/AI.md" target="_blank" rel="noopener noreferrer">Local setup and adapter guide</a>
+</section>
+<section id="autoPanel" hidden>
+<details><summary>Review exactly what will be sent</summary><pre class="quote" id="packet"></pre></details>
+<p class="hint" id="sendInfo"></p>
+<button id="generate" class="primary">SEND CASE</button>
+</section>
+<p role="status" id="aiFeedback" hidden></p><button id="fixPrompt" class="minor block" hidden>Copy repair prompt</button>
+</dialog>
 <dialog id="dialog" aria-labelledby="title"><div class="dialoghead"><h2 id="title"></h2><button id="close" aria-label="Close"><i data-icon="close"></i></button></div><div id="content"></div></dialog>
 <div id="toast" role="status" hidden></div>
 </body>
