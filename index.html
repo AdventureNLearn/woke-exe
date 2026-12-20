@@ -17,14 +17,14 @@
 <button class="brand" id="home" aria-label="WOKE.EXE home"><span class="logo" aria-hidden="true">&gt;_</span><span>WOKE<span class="green">.EXE</span></span></button>
 <span class="divider"></span><span class="department">Department of Finding Out</span>
 <nav><button id="how"><i data-icon="help"></i><span>How it works</span></button>
-<button id="cases"><i data-icon="folder"></i>Case files<span id="tally" hidden></span></button>
+<button id="cases" aria-label="Case files"><i data-icon="folder"></i>Case files<span id="tally" hidden></span></button>
 <button id="sound" aria-label="Sound off" title="Toggle sound" aria-pressed="false"><i data-icon="mute"></i></button></nav>
 </div></header>
 <main class="wrap">
 <section id="start">
 <div class="hero">
 <div class="headline">
-<div class="online"><span class="bulb"></span> SYSTEM ONLINE <b>//</b> V0.1 ALPHA</div>
+<div class="online"><span class="bulb"></span> SYSTEM ONLINE <b>//</b><span>V0.1 ALPHA</span></div>
 <h1>IS IT <em>WOKE?</em></h1>
 <p>Scan anything. Roast the bullshit. <strong>Keep the receipts.</strong></p>
 </div>
@@ -56,7 +56,7 @@
 <div class="field" id="side" hidden><label for="other">Exhibit B</label><div class="prompt"><span aria-hidden="true">&gt;</span><textarea id="other" maxlength="20000" rows="3" placeholder="Paste the other side…" spellcheck="false"></textarea></div></div>
 </div>
 <div id="notice" class="hint" role="status" hidden></div>
-<div class="tools"><button type="button" id="attach" title="Load a .txt or .md file"><i data-icon="clip"></i><span>Add file</span></button>
+<div class="tools"><button type="button" id="attach" aria-label="Add file" title="Load a .txt or .md file"><i data-icon="clip"></i><span>Add file</span></button>
 <input type="file" id="file" accept=".txt,.md,text/plain,text/markdown" hidden>
 <span id="count">0 / 20,000</span><button type="button" id="clear" hidden>Clear</button>
 <button type="submit" class="primary" id="run"><i data-icon="scan"></i><span>RUN SCAN</span></button>

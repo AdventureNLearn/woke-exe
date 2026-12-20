@@ -251,8 +251,8 @@ $('scanner').onsubmit=e=>{
  run({subject:mode==='subject'?target.value.trim():'',a,b,example:null,origin:mode==='subject'?origin:null})
 }
 function describe(){
- const fixture=Scanner.demos[current.example]
- const demo=fixture?.body===current.a&&fixture.title===current.subject&&!current.b
+ const fixture=Number.isInteger(current.example)?Scanner.demos[current.example]:null
+ const demo=!!fixture&&fixture.body===current.a&&fixture.title===current.subject&&!current.b
  const self=demo&&fixture===Scanner.self
  const reports=[current.a,current.b].filter(Boolean).map(body=>({...Scanner.inspect(body),body}))
  const type=self?'Case #000 • Internal self-audit':demo?'Fictional example • '+fixture.label:current.b?'Side by side • Unreviewed':current.origin?current.origin.provider+' description • Unreviewed':'User supplied • Unreviewed'
@@ -413,7 +413,7 @@ function card(){
    draw(self?'20 UNKNOWN  /  0% COVERAGE':r.theme.toUpperCase()+'  /  '+r.hits.length+' HITS',mono,white,80,base+(reports.length===1?602:410))
  })
  draw('TEXT SAMPLE ONLY  //  NO PERSONAL RATING',mono,'#b1c1b9',80,c.height-126)
- draw('ADVENTURENLEARN.GITHUB.IO/WOKE-EXE/',mono,green,80,c.height-78)
+ draw('adventurenlearn.github.io/woke-exe/',mono,green,80,c.height-78)
  c.setAttribute('aria-label',shareText())
  const download=button('DOWNLOAD PNG',()=>{
    const a=el('a')

@@ -20,12 +20,14 @@ test('matches preserve exact original offsets after Unicode and links',()=>{
  for(const h of hits)assert.equal(h.text,body.slice(h.start,h.end))
 })
 test('coercive phrasing is treated symmetrically',()=>{
- const pair=['social justice','traditional values'].map(value=>s.inspect('All must affirm '+value+'.'))
+ const pair=['social justice','the anti-woke agenda'].map(value=>s.inspect('All must affirm '+value+'.'))
  assert.equal(pair[0].title,pair[1].title)
  assert.ok(pair.every(r=>r.hits.some(h=>h.id==='pledge')))
 })
 test('opposing vocabulary is visible together',()=>{
- assert.equal(s.inspect('An anti-woke take on social justice.').theme,'Competing slogans')
+ const report=s.inspect('An anti-woke take on social justice.')
+ assert.equal(report.theme,'Both phrase lists')
+ assert.deepEqual(report.hits.map(h=>h.id),['backlash','justice'])
 })
 test('no accidental matches inside longer words',()=>{
  assert.deepEqual(s.scan('Neverland has an inclusionist cafe.'),[])
@@ -66,4 +68,15 @@ test('a lookup extracts only the requested field and omits credentials',async t=
 test('remote errors never turn into evidence',async t=>{
  t.mock.method(globalThis,'fetch',async()=>({ok:false}))
  await assert.rejects(sources.load('github.com/demo'))
+})
+
+test('ordinary financial terms and vague values are not political cues',()=>{
+ assert.deepEqual(s.scan('Home equity and private equity. Traditional values.'),[])
+})
+test('demo punchlines change no receipts',()=>{
+ for(const d of s.demos.slice(1)){
+   const report=s.inspect(d.body)
+   assert.equal(report.jokes[0],d.punchline)
+   assert.deepEqual(report.hits,s.scan(d.body))
+ }
 })

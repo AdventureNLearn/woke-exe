@@ -10,7 +10,7 @@ const rules = [
   },
   {
     id:'backlash',label:'Anti-woke slogans',title:'Culture war. Now in decaf.',
-    match:/\b(?:anti[- ]?woke|go woke[ ,]+go broke|woke (?:mind virus|agenda|mob|nonsense|ideology|propaganda)|war on woke|virtue signall?ing|cancel culture|radical left|political correctness gone mad|dei (?:hire|agenda|mafia)|gender ideology|traditional values)\b/gi,
+    match:/\b(?:anti[- ]?woke|go woke[ ,]+go broke|woke (?:mind virus|agenda|mob|nonsense|ideology|propaganda)|war on woke|virtue signall?ing|cancel culture|radical left|political correctness gone mad|dei (?:hire|agenda|mafia)|gender ideology|(?:defend|restore) traditional values)\b/gi,
     ask:'Which specific decision is being criticized? What changed, compared with what?',
     jokes:['Thank God somebody put a political opinion on this bag of coffee. I almost had to taste it.','We removed the agenda. Our replacement agenda comes with a flag and a 15% off code.','The free market has spoken. It would like you to subscribe to the monthly outrage box.']
   },
@@ -52,18 +52,18 @@ const rules = [
   }
 ]
 const self = {
-  title:'WOKE.EXE', label:'Self-audit #000', source:'assessments/000-self-audit.json · v0.1',
+  title:'WOKE.EXE', label:'Self-audit #000', source:'tests/000-self-audit.json · v0.1',
   body:'Equal weights and severity thresholds proposed without calibration.\nInter-rater reliability not demonstrated.',
   jokes:['WE BUILT A BULLSHIT DETECTOR. IT ASKED FOR OUR SOURCE CODE. FUCK.','Local frog invents objectivity. Forgets control group.','We wrote twenty ways to judge everyone else and gave ourselves twenty little boxes marked “I don’t know.”']
 }
 const demos = [
  self,
- {title:'@ChairmanOfLinkedIn',label:'LinkedIn guru',body:'Yesterday I fired my entire team. Today I hired them back as stakeholders.\n\nHere’s what that taught me about inclusive leadership.\n\nExperts agree this is a game changer. Link in bio.'},
- {title:'Frogwater Industries',label:'Corporate apology',body:'We hear you. Mistakes were made.\n\nOur unwavering commitment to equity remains at the heart of our workforce optimization. Moving forward, all remaining employees must publicly affirm our values.\n\nThe suggestion box is now a shredder.'},
- {title:'Liberty Roast™',label:'Anti-woke coffee',body:'The only anti-woke coffee for real patriots. We keep politics out of coffee. Every bag includes a 32-page manifesto.\n\nFight the woke agenda. Use code FREEDOM for 10% off your first mandatory subscription.'},
- {title:'The Last Beige Wizard',label:'Video game',body:'Introducing the first inclusive dungeon crawler where you must sign a mandatory pledge to unlock the skip dialogue button.\n\nNo room for dissent. Plenty of room for downloadable content.'},
- {title:'City Council of Lower Bog',label:'Public figure',body:'Mayor Toadsworthy said, “Everyone knows the bridge is 100% safe. The data proves it.”\n\nAt the time of the announcement, the bridge was being retrieved downstream.'},
- {title:'The Department of Outrage',label:'News alert',body:'EXCLUSIVE. Local aunt DESTROYS cancel culture by forwarding the same email again. Scientists say her printer is still warming up.'}
+ {title:'@ChairmanOfLinkedIn',label:'LinkedIn guru',punchline:'Yesterday I fired 12 people. Today 11 of them liked my post about resilience. The twelfth is still logged into the company account.',body:'Yesterday I fired my entire team. Today I hired them back as stakeholders.\n\nHere’s what that taught me about inclusive leadership.\n\nExperts agree this is a game changer. Link in bio.'},
+ {title:'Frogwater Industries',label:'Corporate apology',punchline:'“Mistakes were made.” Incredible. The layoffs have a passive voice and the loyalty oath has a fucking deadline.',body:'We hear you. Mistakes were made.\n\nOur unwavering commitment to equity remains at the heart of our workforce optimization. Moving forward, all remaining employees must publicly affirm our values.\n\nThe suggestion box is now a shredder.'},
+ {title:'Liberty Roast™',label:'Anti-woke coffee',punchline:'Finally, a coffee that keeps politics out of my morning by making me read the fucking Constitution before I can cancel.',body:'The only anti-woke coffee for real patriots. We keep politics out of coffee. Every bag includes a 32-page manifesto.\n\nFight the woke agenda. Use code FREEDOM for 10% off your first mandatory subscription.'},
+ {title:'The Last Beige Wizard',label:'Video game',punchline:'You unlocked free will. Equip it in Settings after the mandatory cutscene about the importance of choice.',body:'Introducing the first inclusive dungeon crawler where you must sign a mandatory pledge to unlock the skip dialogue button.\n\nNo room for dissent. Plenty of room for downloadable content.'},
+ {title:'City Council of Lower Bog',label:'Public figure',punchline:'Technically the bridge is still connecting two towns. Just different towns now.',body:'Mayor Toadsworthy said, “Everyone knows the bridge is 100% safe. The data proves it.”\n\nAt the time of the announcement, the bridge was being retrieved downstream.'},
+ {title:'The Department of Outrage',label:'News alert',punchline:'Researchers have traced all 46 independent sources back to the same aunt with a printer.',body:'EXCLUSIVE. Local aunt DESTROYS cancel culture by forwarding the same email again. Scientists say her printer is still warming up.'}
 ]
 function locate(value) {
   const raw=value.trim()
@@ -78,6 +78,7 @@ function scan(body) {
   const found=[]
   for (const rule of rules) {
     for (const m of visible.matchAll(rule.match)) {
+      if(/^equity$/i.test(m[0])&&/\b(?:home|private|brand|shareholder) $/i.test(visible.slice(Math.max(0,m.index-15),m.index)))continue
       found.push({id:rule.id,start:m.index,end:m.index+m[0].length,text:body.slice(m.index,m.index+m[0].length)})
     }
   }
@@ -100,13 +101,14 @@ function inspect(body) {
     .sort((a,b)=>b.count-a.count)
   const ids=new Set(matched.map(x=>x.id))
   const both=ids.has('justice')&&ids.has('backlash')
-  const theme=both?'Competing slogans':ids.has('justice')?'Social justice language':ids.has('backlash')?'Anti-woke language':'No keyword verdict'
+  const theme=both?'Both phrase lists':ids.has('justice')?'Social justice terms':ids.has('backlash')?'Anti-woke terms':'No culture-war terms'
   let feature=rules.find(r=>r.id===matched[0]?.id)
   if (ids.has('pledge')) feature=rules[0]
   else if (both) feature={title:'The horseshoe is on fire.',jokes:['Both sides have agreed to stop politicizing everything as soon as the other side shuts the fuck up.','Two slogans enter. One podcast leaves.','We found the discourse. It was in the parking lot trying to fight its own reflection.']}
   else if (ids.has('money')&&(ids.has('justice')||ids.has('backlash'))) feature=rules.find(r=>r.id==='money')
   if (!feature) feature={title:'The frog has nothing.',jokes:['No phrases on our list. The intern has suggested expanding the list to include “the.”','This got past our entire security team. He’s out back eating a moth.','No hits. Could be clean. Could be the fact we built this thing out of a word list and a frog.']}
-  return {hits,matched,theme,title:feature.title,jokes:feature.jokes}
+  const special=demos.slice(1).find(d=>d.body===body)
+ return {hits,matched,theme,title:feature.title,jokes:special?[special.punchline,...feature.jokes.slice(0,2)]:feature.jokes}
 }
 const api={rules,demos,self,scan,inspect,classify,locate}
 if(typeof module!=='undefined'&&module.exports) module.exports=api
