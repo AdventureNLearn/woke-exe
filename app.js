@@ -438,3 +438,36 @@ window.addEventListener('hashchange',()=>{
  if(location.hash==='#000')demo(0)
  else if(!location.hash)openInput()
 })
+
+// If a separate AI file missed a deploy or network request, keep the local
+// scanner available and retry only the missing modules on the next user click.
+addEventListener('DOMContentLoaded',()=>{
+ if(window.AIReview)return
+ function retry(file){
+   return new Promise((resolve,reject)=>{
+     const script=document.createElement('script')
+     script.onload=resolve;script.onerror=reject
+     script.src=file+'?retry='+Date.now()
+     document.head.append(script)
+   })
+ }
+ const buttons=[$('useAI'),$('addAI')]
+ async function reconnect(event){
+   const target=event.currentTarget
+   buttons.forEach(b=>b.disabled=true)
+   $('aiState').textContent='Reconnecting…'
+   try{
+     if(!window.Harness)await retry('harness.js')
+     if(!window.AIReview)await retry('assistant.js')
+     if(!window.AIReview)throw Error()
+     $('aiState').textContent='Bring your own AI'
+   }catch{
+     $('aiState').textContent='AI tools unavailable'
+     toast('AI tools did not load. Check your network and tap again.')
+     return
+   }finally{buttons.forEach(b=>b.disabled=false)}
+   if(target.onclick!==reconnect)target.click()
+ }
+ $('aiState').textContent='Tap AI report to reconnect'
+ buttons.forEach(b=>b.onclick=reconnect)
+})

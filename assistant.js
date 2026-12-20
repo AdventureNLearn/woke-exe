@@ -1,6 +1,6 @@
 // AI paths share the same evidence and response check. Inference is always user-initiated.
 'use strict'
-window.AIReview=(()=>{
+if(window.Harness&&!window.AIReview)window.AIReview=(()=>{
  const H=Harness,modal=$('aiDialog')
  const sites={Gemini:'https://gemini.google.com/app',ChatGPT:'https://chatgpt.com/',Grok:'https://grok.com/',Claude:'https://claude.ai/new'}
  let pending,channel='chat',research=false,connection='',listener,timeout,controller,connector,serial=0,connecting=false
