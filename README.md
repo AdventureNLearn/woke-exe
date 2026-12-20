@@ -41,6 +41,6 @@ Open `index.html` locally or serve the repository root with `python -m http.serv
 
 Edit the rules, jokes and fictional samples in [scanner.js](scanner.js). Keep the rule IDs unique. Add tests for both hits and innocent counterexamples. Show your fucking work. If you fork, update the repo and sharing links in index.html and app.js, update the setup link in assistant.js and identify your changes. GitHub Pages serves the root of main.
 
-[MIT](LICENSE) covers the original software. Barlow Condensed, Space Grotesk and DM Mono are bundled as WOFF with their respective SIL Open Font Licenses in [fonts](fonts/). No external artwork or private archive is included.
+[MITNC-1.0](LICENSE) covers the original software to the extent AdventureNLearn holds relicensing rights. Previously granted licenses and third-party rights remain unaffected. Barlow Condensed, Space Grotesk and DM Mono are bundled as WOFF with their respective SIL Open Font Licenses in [fonts](fonts/). No external artwork or private archive is included.
 
 Objective Thinking is the Process. Growth is the Goal.
