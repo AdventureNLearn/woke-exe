@@ -80,3 +80,11 @@ test('demo punchlines change no receipts',()=>{
    assert.deepEqual(report.hits,s.scan(d.body))
  }
 })
+
+test('lookup failure messages distinguish a rate limit, empty bio and timeout',async t=>{
+ const mock=t.mock.method(globalThis,'fetch',async()=>({ok:false,status:429}))
+ assert.match(await sources.load('github.com/demo').catch(sources.explain),/limit reached/)
+ mock.mock.mockImplementation(async()=>({ok:true,json:async()=>({bio:null})}))
+ assert.match(await sources.load('github.com/demo').catch(sources.explain),/bio is empty/)
+ assert.match(sources.explain({name:'AbortError'}),/timed out/)
+})

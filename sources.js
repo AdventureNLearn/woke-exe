@@ -16,13 +16,24 @@ async function load(raw,signal){
  const source=resolve(raw)
  if(!source)throw Error('Paste the public text for this source.')
  const response=await fetch(source.url,{signal,credentials:'omit',referrerPolicy:'no-referrer',redirect:'error',cache:'no-store'})
- if(!response.ok)throw Error('The public lookup failed. Paste the original text instead.')
+ if(!response.ok){
+  const code=response.status
+  const cause=code===429||response.headers?.get('x-ratelimit-remaining')==='0'?'Public request limit reached':
+   code===403?'Request refused':code===404?'No public record found':'Public lookup failed'
+  throw new LookupError(source.provider+' · '+cause+' ('+code+'). Paste an excerpt.')
+ }
  const data=await response.json()
  const value=data?.[source.field]
- if(typeof value!=='string'||!value.trim())throw Error('No public description found. Paste an excerpt.')
+ if(typeof value!=='string'||!value.trim())throw new LookupError('The public '+source.field+' is empty. Paste an excerpt.')
  return value
 }
-const api={resolve,load}
+class LookupError extends Error {}
+function explain(error){
+ if(error instanceof LookupError)return error.message
+ if(error?.name==='AbortError')return 'The lookup timed out. Paste a public excerpt or try again later.'
+ return 'Could not reach the public API. Paste a public excerpt instead.'
+}
+const api={resolve,load,explain}
 if(typeof module!=='undefined'&&module.exports)module.exports=api
 else root.Sources=api
 })(globalThis)

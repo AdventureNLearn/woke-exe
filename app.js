@@ -182,7 +182,7 @@ $('fetch').onclick=async()=>{
   if(body.length>20000)return reportMessage('That description is too long. Paste an excerpt.')
   material.value=body;origin={provider:Sources.resolve(raw).provider,at:new Date().toISOString()}
   reportMessage('Loaded the public description. Check it before scanning.');update()
- }catch{if(lookup===control)reportMessage('No public text received. Paste a public excerpt here.')}
+ }catch(error){if(lookup===control)reportMessage(Sources.explain(error))}
  finally{clearTimeout(t);if(lookup===control)cancelLookup()}
 }
 $('attach').onclick=()=>$('file').click()
@@ -200,6 +200,7 @@ $('file').onchange=async()=>{
  }catch{reportMessage('Could not read that text file. Paste an excerpt instead.')}
 }
 function openInput(reset=false){
+ if(location.hash==='#000'&&location.protocol!=='file:')history.replaceState(null,'',location.pathname+location.search)
  if(reset){clearAll();setMode('auto')}
  $('start').hidden=false;$('result').hidden=true
  window.scrollTo(0,0)
@@ -425,3 +426,7 @@ function card(){
 $('card').onclick=()=>document.fonts.ready.then(card)
 update();tally()
 if(location.hash==='#000')demo(0)
+window.addEventListener('hashchange',()=>{
+ if(location.hash==='#000')demo(0)
+ else if(!location.hash)openInput()
+})
