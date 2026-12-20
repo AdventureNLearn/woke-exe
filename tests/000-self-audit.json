@@ -1,0 +1,131 @@
+{
+  "subject": "WOKE.EXE draft methodology",
+  "schema_version": "0.1",
+  "findings": [
+    {
+      "id": "W01",
+      "score": null,
+      "evidence": [],
+      "rationale": null
+    },
+    {
+      "id": "W02",
+      "score": null,
+      "evidence": [],
+      "rationale": null
+    },
+    {
+      "id": "W03",
+      "score": null,
+      "evidence": [],
+      "rationale": null
+    },
+    {
+      "id": "W04",
+      "score": null,
+      "evidence": [],
+      "rationale": null
+    },
+    {
+      "id": "W05",
+      "score": null,
+      "evidence": [],
+      "rationale": null
+    },
+    {
+      "id": "O01",
+      "score": null,
+      "evidence": [],
+      "rationale": null
+    },
+    {
+      "id": "O02",
+      "score": null,
+      "evidence": [],
+      "rationale": null
+    },
+    {
+      "id": "O03",
+      "score": null,
+      "evidence": [],
+      "rationale": null
+    },
+    {
+      "id": "O04",
+      "score": null,
+      "evidence": [],
+      "rationale": null
+    },
+    {
+      "id": "O05",
+      "score": null,
+      "evidence": [],
+      "rationale": null
+    },
+    {
+      "id": "K01",
+      "score": null,
+      "evidence": [],
+      "rationale": null
+    },
+    {
+      "id": "K02",
+      "score": null,
+      "evidence": [],
+      "rationale": null
+    },
+    {
+      "id": "K03",
+      "score": null,
+      "evidence": [],
+      "rationale": null
+    },
+    {
+      "id": "K04",
+      "score": null,
+      "evidence": [],
+      "rationale": null
+    },
+    {
+      "id": "K05",
+      "score": null,
+      "evidence": [],
+      "rationale": null
+    },
+    {
+      "id": "E01",
+      "score": null,
+      "evidence": [],
+      "rationale": null
+    },
+    {
+      "id": "E02",
+      "score": null,
+      "evidence": [],
+      "rationale": null
+    },
+    {
+      "id": "E03",
+      "score": null,
+      "evidence": [],
+      "rationale": null
+    },
+    {
+      "id": "E04",
+      "score": null,
+      "evidence": [],
+      "rationale": null
+    },
+    {
+      "id": "E05",
+      "score": null,
+      "evidence": [],
+      "rationale": null
+    }
+  ],
+  "observations": [
+    "Equal weights and severity thresholds proposed without calibration.",
+    "Inter-rater reliability not demonstrated."
+  ],
+  "satire": "Local frog invents objectivity. Forgets control group."
+}

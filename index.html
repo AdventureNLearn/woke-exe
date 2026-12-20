@@ -1,0 +1,86 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#0a0d0e">
+<meta name="description" content="A satirical scanner for posts, speeches, profiles and everything else. Inspect the exact phrases, roast the rhetoric and keep the receipts.">
+<title>WOKE.EXE · Department of Finding Out</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="style.css">
+<script src="scanner.js" defer></script>
+<script src="sources.js" defer></script>
+<script src="app.js" defer></script>
+</head>
+<body>
+<header><div class="wrap nav">
+<button class="brand" id="home" aria-label="WOKE.EXE home"><span class="logo" aria-hidden="true">&gt;_</span><span>WOKE<span class="green">.EXE</span></span></button>
+<span class="divider"></span><span class="department">Department of Finding Out</span>
+<nav><button id="how"><i data-icon="help"></i><span>How it works</span></button>
+<button id="cases"><i data-icon="folder"></i>Case files<span id="tally" hidden></span></button>
+<button id="sound" aria-label="Sound off" title="Toggle sound" aria-pressed="false"><i data-icon="mute"></i></button></nav>
+</div></header>
+<main class="wrap">
+<section id="start">
+<div class="hero">
+<div class="headline">
+<div class="online"><span class="bulb"></span> SYSTEM ONLINE <b>//</b> V0.1 ALPHA</div>
+<h1>IS IT <em>WOKE?</em></h1>
+<p>Scan anything. Roast the bullshit. <strong>Keep the receipts.</strong></p>
+</div>
+<button id="frog" aria-label="Ask the frog inspector for advice" title="Ask the inspector">
+<span class="reticle"><span></span><span></span><span></span><span></span></span>
+<span class="monitor"><span class="pixels"></span></span>
+<span id="quip" hidden></span></button>
+</div>
+<form id="scanner">
+<div class="tabrow">
+<div class="tabs" role="group" aria-label="Scan mode">
+<button type="button" data-mode="auto" aria-pressed="true"><i data-icon="scan"></i>Quick scan</button>
+<button type="button" data-mode="subject" aria-pressed="false"><i data-icon="at"></i>Profile <span>/ URL</span></button>
+<button type="button" data-mode="compare" aria-pressed="false"><i data-icon="split"></i>Compare</button>
+</div>
+<span class="stripes"></span>
+</div>
+<div class="interior">
+<div id="profile" hidden>
+<label for="target">Subject, handle or link</label>
+<div class="targetline"><input id="target" maxlength="500" placeholder="Public figure, @handle, profile URL, book, brand, law…" autocomplete="off" spellcheck="false"><button id="fetch" type="button" hidden>Load public text</button></div>
+<p id="guidance" class="hint"></p>
+</div>
+<div class="inputs">
+<div class="field">
+<label for="material" id="fieldlabel" class="sr">What are we investigating?</label>
+<div class="prompt"><span aria-hidden="true">&gt;</span><textarea id="material" maxlength="20000" rows="3" placeholder="Paste a post, drop a link, or type literally anything…" spellcheck="false"></textarea></div>
+</div>
+<div class="field" id="side" hidden><label for="other">Exhibit B</label><div class="prompt"><span aria-hidden="true">&gt;</span><textarea id="other" maxlength="20000" rows="3" placeholder="Paste the other side…" spellcheck="false"></textarea></div></div>
+</div>
+<div id="notice" class="hint" role="status" hidden></div>
+<div class="tools"><button type="button" id="attach" title="Load a .txt or .md file"><i data-icon="clip"></i><span>Add file</span></button>
+<input type="file" id="file" accept=".txt,.md,text/plain,text/markdown" hidden>
+<span id="count">0 / 20,000</span><button type="button" id="clear" hidden>Clear</button>
+<button type="submit" class="primary" id="run"><i data-icon="scan"></i><span>RUN SCAN</span></button>
+</div>
+</div>
+</form>
+<div class="samples"><span>Try a case</span>
+<button data-demo="0" class="special"><i data-icon="flame"></i>Roast us first</button>
+<button data-demo="1"><i data-icon="at"></i>LinkedIn guru</button>
+<button data-demo="2"><i data-icon="bag"></i>Corporate apology</button>
+<button data-demo="random"><i data-icon="dice"></i>Surprise me</button>
+</div>
+<noscript>This scanner needs JavaScript. Its inspectors can barely read as it is.</noscript>
+</section>
+<section id="result" hidden aria-label="Scan result">
+<div class="resultnav"><button class="minor" id="edit"><i data-icon="edit"></i>Edit input</button><button class="minor" id="fresh"><i data-icon="plus"></i>New scan</button></div>
+<div id="report"></div>
+<div class="resulttools"><button class="minor" id="reroll"><i data-icon="dice"></i>Roast again</button><button class="minor" id="save"><i data-icon="save"></i>Save case</button><button class="minor" id="copy"><i data-icon="copy"></i>Copy roast</button><button class="primary" id="card"><i data-icon="download"></i>MEME CARD</button></div>
+<div id="evidence"></div>
+</section>
+<aside class="warning"><i data-icon="warning"></i><div><strong>BRUTALITY WARNING</strong><span>Explicit satire. We roast public claims, including our own. Phrase matches can miss context.</span></div></aside>
+</main>
+<footer><div class="wrap foot"><span>AN AOSGPT PRODUCTION <b>//</b> ADVENTURENLEARN</span><div><button id="privacy">Privacy</button><a href="https://github.com/AdventureNLearn/woke-exe" target="_blank" rel="noopener noreferrer"><i data-icon="git"></i>Fork on GitHub</a></div></div></footer>
+<dialog id="dialog" aria-labelledby="title"><div class="dialoghead"><h2 id="title"></h2><button id="close" aria-label="Close"><i data-icon="close"></i></button></div><div id="content"></div></dialog>
+<div id="toast" role="status" hidden></div>
+</body>
+</html>
